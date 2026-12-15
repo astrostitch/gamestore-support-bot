@@ -2,6 +2,8 @@ package io.github.astrostitch.gamestore.bot;
 
 import io.github.astrostitch.gamestore.data.StoreData;
 
+import java.text.Normalizer;
+
 /**
  * Brain of the customer support bot.
  *
@@ -24,6 +26,34 @@ public class Bot {
     this.name = name;
     storeData = new StoreData();
   }
+
+  private String normalizeText(String text) {
+    text = text.trim().toLowerCase();
+    text = Normalizer.normalize(text, Normalizer.Form.NFD);
+    text = text.replaceAll("\\p{M}", "");
+    return text;
+  }
+
+  public String[] getSuggestions() {
+    String[] suggestions = new String[Topic.values().length - 1];
+    for (int i = 0; i < suggestions.length; i++) {
+      suggestions[i] = Topic.values()[i].getDisplayName();
+    }
+    return suggestions;
+  }
+
+  public Topic detectTopic(String message) {
+    message = normalizeText(message);
+
+    for (Topic topic : Topic.values()) {
+      if (topic.matches(message)) {
+        return topic;
+      }
+    }
+    return Topic.UNKNOWN;
+
+  }
+
 
   /**
    * Builds the welcome message for the customer.

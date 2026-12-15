@@ -1,6 +1,7 @@
 package io.github.astrostitch.gamestore.console;
 
 import io.github.astrostitch.gamestore.bot.Bot;
+import io.github.astrostitch.gamestore.bot.Topic;
 
 import java.util.Scanner;
 
@@ -12,11 +13,10 @@ import java.util.Scanner;
  * to answer: it asks the {@link Bot} for that.
  */
 public class Console {
-
+  private static final String BOT_NAME = "Pixy";
   private static final Scanner sc = new Scanner(System.in);
   private String customerName;
 
-  private static final String BOT_NAME = "Pixy";
   private final Bot bot;
 
   /**
@@ -26,6 +26,25 @@ public class Console {
     bot = new Bot(BOT_NAME);
   }
 
+  private void showSuggestions() {
+    String[] suggestions = bot.getSuggestions();
+    showBotMessage("I can help you with: ");
+    for (String suggestion : suggestions) {
+      System.out.println("  • " + suggestion);
+    }
+  }
+
+  private void handleMessage(String message) {
+    Topic topic = bot.detectTopic(message);
+    switch (topic) {
+      case RETURN -> System.out.println(topic + topic.getDisplayName());
+      case ORDER -> System.out.println(topic + topic.getDisplayName());
+      case CONTACT -> System.out.println(topic + topic.getDisplayName());
+      case SCHEDULE -> System.out.println(topic + topic.getDisplayName());
+      case GAME -> System.out.println(topic + topic.getDisplayName());
+      case UNKNOWN -> System.out.println(topic + topic.getDisplayName());
+    }
+  }
 
   private void showBotMessage(String message) {
     System.out.println(bot.getName() + ": " + message);
@@ -45,7 +64,7 @@ public class Console {
     text = sc.nextLine();
 
     while (text.isBlank()) {
-      System.out.println("sorry, I need to know that, can you repeat please?");
+      showBotMessage("Sorry, I didn't catch that. Could you type it again?");
       System.out.print("You: ");
       text = sc.nextLine();
     }
@@ -65,5 +84,8 @@ public class Console {
   public void start() {
     askCustomerName();
     showBotMessage(bot.getGreeting(customerName));
+    showSuggestions();
+    String message = askText("How can I help you today?");
+    handleMessage(message);
   }
 }
