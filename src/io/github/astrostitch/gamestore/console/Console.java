@@ -37,12 +37,19 @@ public class Console {
   private void handleMessage(String message) {
     Topic topic = bot.detectTopic(message);
     switch (topic) {
-      case RETURN -> System.out.println(topic + topic.getDisplayName());
-      case ORDER -> System.out.println(topic + topic.getDisplayName());
-      case CONTACT -> System.out.println(topic + topic.getDisplayName());
-      case SCHEDULE -> System.out.println(topic + topic.getDisplayName());
-      case GAME -> System.out.println(topic + topic.getDisplayName());
-      case UNKNOWN -> System.out.println(topic + topic.getDisplayName());
+      case RETURN -> showBotMessage(topic + "I can't help you with that yet");
+      case ORDER -> showBotMessage(topic + "I can't help you with that yet");
+      case CONTACT -> {
+        showBotMessage(topic.getFirstReply());
+      }
+      case SCHEDULE -> {
+        showBotMessage(topic.getFirstReply());
+      }
+      case GAME -> showBotMessage(topic + "I can't help you with that yet");
+      case UNKNOWN -> {
+        showBotMessage(topic.getFirstReply());
+        showSuggestions();
+      }
     }
   }
 
