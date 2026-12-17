@@ -45,7 +45,10 @@ public class Console {
       case SCHEDULE -> {
         showBotMessage(topic.getFirstReply());
       }
-      case GAME -> showBotMessage(topic + "I can't help you with that yet");
+      case GAME -> {
+        String title = askText(topic.getFirstReply());
+        showBotMessage(bot.answerStock(title));
+      }
       case UNKNOWN -> {
         showBotMessage(topic.getFirstReply());
         showSuggestions();

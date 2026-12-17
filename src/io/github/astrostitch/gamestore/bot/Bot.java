@@ -1,6 +1,7 @@
 package io.github.astrostitch.gamestore.bot;
 
 import io.github.astrostitch.gamestore.data.StoreData;
+import io.github.astrostitch.gamestore.model.Game;
 
 import java.text.Normalizer;
 
@@ -54,6 +55,28 @@ public class Bot {
 
   }
 
+  private Game findGame(String title) {
+    title = normalizeText(title);
+    for (Game game : storeData.getGames()) {
+      if (normalizeText(game.title()).contains(title) || title.contains(normalizeText(game.title()))) {
+        return game;
+      }
+    }
+    return null;
+  }
+
+  public String answerStock(String title) {
+    Game game = findGame(title);
+    if (game == null) {
+      return "Sorry, we don't have that game in our catalog. For more info, please call " + StoreData.SUPPORT_PHONE;
+    }
+    if (game.stock() == 0) {
+      return "Sorry, it's out of stock right now, you can wait or call " +
+              StoreData.SUPPORT_PHONE + " for more information";
+    }
+    return "We have " + game.stock() + " copies of " +
+            game.title() + " at " + game.price() + "€ for " + game.platform();
+  }
 
   /**
    * Builds the welcome message for the customer.
